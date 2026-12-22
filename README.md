@@ -1,19 +1,14 @@
-# Rhana's Adventures 👑✨
+# Mundo da Rhana 👑✨
 
-Joguinho de plataforma em pixel art: ajude a Rhana — de tiara, óculos rosa de coração e trança azul — e seu gatinho branco de coroinha a atravessar plataformas roxas sob a lua, coletando estrelas e cristais até chegar ao castelo e ao baú do tesouro.
+Os joguinhos da princesinha Rhana — de tiara, óculos rosa de coração e trança azul — e do seu gatinho branco de coroinha.
 
 ## Jogar
 
 ▶️ **https://rubia-oliveirah.github.io/rhanas-adventures/**
 
-Funciona direto no navegador, no celular ou no computador. No celular, use os botões na tela para andar e pular (tem pulo duplo!). No computador, setas/WASD e espaço.
+- **Rhana's Adventures** (`aventuras.html`) — plataforma em pixel art: pule entre plataformas roxas sob a lua, colete estrelas e cristais, derrote bolhas de sombra e chegue ao castelo. 3 fases, pulo duplo, plataformas móveis.
+- **Blocos da Rhana** (`blocos.html`) — estilo Block Blast: arraste as peças, complete linhas e colunas e faça os blocos explodirem em estrelinhas.
 
-## Sobre o jogo
-
-- 3 fases com dificuldade crescente
-- Estrelas e cristais para coletar
-- Bolhas de sombra para derrotar pulando em cima
-- Plataformas móveis, corações e pontuação
-- Sem anúncios, sem compras e sem coleta de dados — veja a [política de privacidade](privacidade.html)
+Funciona direto no navegador, no celular ou no computador. Sem anúncios, sem compras e sem coleta de dados — veja a [política de privacidade](privacidade.html).
 
 Feito com carinho para a Rhana. 💜
