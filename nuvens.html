@@ -158,11 +158,12 @@ soundBtn.addEventListener('click',function(e){
 var state='menu'; // menu | playing | over
 var clouds=[],items=[],particles=[],bgStars=[],bgClouds=[];
 var player,speed,distance,hearts,stars,best=0,time=0,lastTs=0,hintTimer=0;
+var displayX=null,mingauY=null;
 for(var i=0;i<90;i++)bgStars.push({x:Math.random(),y:Math.random()*0.75,r:Math.random()*1.8+0.6,p:Math.random()*6.28});
 for(var j=0;j<9;j++)bgClouds.push({x:Math.random(),y:0.08+Math.random()*0.55,s:0.5+Math.random()*0.9,v:0.004+Math.random()*0.008});
 
 function groundBase(){return H*0.72;}
-function playerX(){return Math.max(80,Math.min(W*0.30,300));}
+function playerX(){return Math.max(92,Math.min(W*0.32,300));}
 
 function makeCloud(x,w,y){return{x:x,w:w,y:y,seed:Math.random()*10};}
 function spawnItems(c){
@@ -308,11 +309,11 @@ function update(dt){
   player.tilt=player.grounded?0:Math.max(-0.22,Math.min(0.35,player.vy/2200));
 
   // coletar
-  var cy=player.y-54;
+  var cy=player.y-92;
   items.forEach(function(it){
     if(it.taken)return;
     var ddx=it.x-px,ddy=(it.y+Math.sin(time*3+it.p)*4)-cy;
-    if(ddx*ddx+ddy*ddy<52*52){
+    if(ddx*ddx+ddy*ddy<58*58){
       it.taken=true;
       if(it.type==='heart'){hearts++;burst(it.x,it.y,10,'#ff8fc7');}
       else{stars++;burst(it.x,it.y,10,'#ffe98a');}
@@ -430,93 +431,223 @@ function drawItem(it){
   ctx.restore();
 }
 
-/* Rhana e Mingau em pixel art, no estilo do Rhana's Adventures:
-   cabelo castanho claro cacheado (com trancinha), pele parda clara,
-   tiara prateada com pedras rosa e verde, óculos rosa de coração,
-   sorriso fechado, vestido colorido de princesa e tênis rosa.
-   Mingau: gatinho branco de coroinha dourada, com asinhas. */
+/* Rhana e Mingau em pixel art, no estilo da imagem de prévia do Mundo da Rhana:
+   cabeça grande, cachos castanho claro volumosos, pele parda clara com
+   bochechas rosadas, tiara prateada com pedra rosa no centro e pedrinhas
+   verdes, óculos rosa de coração, sorriso fechado, vestido rosa e roxo com
+   coração no peito e tênis rosa. Mingau: gatinho branco de coroinha dourada
+   e asinhas. Sprite grande (40x48) para ela ser a estrela da tela. */
 var PIXEL_PALETTE={
-  H:'#7a4e24',h:'#a06a35',L:'#c9975a',S:'#e2a871',s:'#c98a55',
-  P:'#ff4f9e',p:'#ffd0e6',B:'#ff9eb8',W:'#f2f5fb',G:'#b9c4d6',
-  g:'#2fe0b0',R:'#ff5da2',E:'#38220f',M:'#8a4a2b',
-  O:'#ff8a3d',Y:'#ffb52e',F:'#ff5d7a',A:'#e0218a',
-  N:'#54e0ff',n:'#2f7fe0',T:'#ffffff',w:'#ffffff',k:'#d9c8ec',
-  c:'#ffd93c',C:'#e0a81f',e:'#5a4632',i:'#ffb3dd',u:'#cfeaff',v:'#9fd8f5'
+  B:'#ff8f8f',C:'#e0a81f',D:'#5d3a1a',E:'#30190b',F:'#ff5da2',G:'#e8eef7',
+  H:'#a8742f',K:'#e0218a',L:'#f0cd85',M:'#a8542f',P:'#ff3d8f',R:'#ff2e7e',
+  S:'#eaa878',T:'#12c2a0',V:'#8b3fd9',W:'#ffffff',Y:'#ffc93c',c:'#ffd93c',
+  e:'#5a4632',f:'#ff9ec7',g:'#a7b8cf',h:'#cf9a4a',i:'#ffb3dd',k:'#d9c8ec',
+  n:'#9fd8f5',p:'#ff9ec7',s:'#d18a58',u:'#cfeaff',v:'#b06ee8',w:'#ffffff'
 };
-var RHANA_BASE=[
-  '..........W..WW..W..........',
-  '.........WgWWRRWWgW.........',
-  '........GWGGGGGGGGWG........',
-  '.....HHhhHHhhHHhhHHhhHH.....',
-  '...HhLLhhHHhhHHhhHHhhLLhH...',
-  '..HhhHHSSSHhSSSShHSSSHHhhH..',
-  '..HhLHSSSSSSSSSSSSSSSSHLhH..',
-  '..HhhHSSPPSPPSSSPPSPPSHhhH..',
-  '..HhHHSPppppPPPPppppPSHHhH..',
-  '..HhhHSPpEEpPSSPpEEpPSHhhH..',
-  '...HLHSSPppPSSSSPppPSSHLH...',
-  '...HHhSBBPPSSSSSSPPBBShHH...',
-  '...HhHSSSSSSMSSMSSSSSSHhH...',
-  '....HhHSSSSSSMMSSSSSSHhH....',
-  '.....HhSSNSnSSSSnSNSHh......',
-  '......YYYYYYYYYYYYYYhH......',
-  '.......YOOYYYYYYOOY.Hh......',
-  '.......AAAAAAAAAAAAALh......',
-  '......OOFpOOYYOOpFOOhH......',
-  '.....FOOpFOOOOFpOOF.HhF.....',
-  '....FFOOFpYYpFOOFFF.LhFF....',
-  '....FFFFFFFFFFFFFFFFPPFF....',
-  '.....FFpFFFFpFFFFpFFF.......'
+var RHANA_RUN_A=[
+  '........................................',
+  '..................GGGG..................',
+  '.................GGGGGG.................',
+  '................GGRRRRGG................',
+  '..........GGG...GRWRRRRG...GGG..........',
+  '.........GWTTGHDGGRRRRGGDHGWTTG.........',
+  '.......DDGTTTGDhGGGRRGGGLDGTTTGDD.......',
+  '.....DDHDGGGGGDGGGGGGGGGGDGGGGGDHDD.....',
+  '....DhLDHDGGGTGGGGGRRGGGGGTGGGDHDhLD....',
+  '...DDLhLLHggggggggggggggggggggHLLLhDD...',
+  '...DDDDHHHHHHLLHHHHLLHHHHLLHHHHHHDDDD...',
+  '..DhLDHHHHHHHHHHHHHHHHHHHHHHHHHHHHDhLD..',
+  '..DLhLLHHHHSDDSSDDSSDDSSDDSSSHHHHLLLhD..',
+  '..DDDHDDHHSSSSSSSSSSSSSSSSSSSSHHDDHDDD..',
+  '..DDDDhLPPPPSSPPPPSSSSPPPPSSPPPPhLDDDD..',
+  '..DhLDLPpPEPPPPEPpPPPPpPEPPPPEPpPhDhLD..',
+  '..DLLLDPPSSWWEESSPPPPPPSSWWEESSPPDLLhD..',
+  '..DDDDDPPSSEEEESSPPSSPPSSEEEESSPPDDDDD..',
+  '..DDDhLDpPSEEEWSPpSSSSpPSEEEWSPpDhLDDD..',
+  '..DhDLhDPPSSEESSPPSSSSPPSSEESSPPDLhDLD..',
+  '..DLhDDLHPPSSSSPPSSSSSSPPSSSSPPHLDDLhD..',
+  '...DDHDDHSPPPPPPSSSSSSSSPPPPPPSHDDHDD...',
+  '....DDhLDHSPPPPSSSSSsSSSSPPPPSHDhLDD....',
+  '...DhDLhDBBBPPSSSSSSSSSSSSPPBBBDLhDLD...',
+  '...DLhDDLLBBSSSSSMSSSSMSSSSSBBLLDDLhD...',
+  '....DDhLDHHHSSSSSSMMMMSSSSSSHHHDhLDD....',
+  '.....DLhDHHHHHSSSSSSSSSSSSHHHHHDLhD.....',
+  '......DDDHHHH...SSSSSSSS...HHHHDDD......',
+  '..................SSSS..................',
+  '..............ffffffffffff...SS.........',
+  '............SSFFFFWWFWWFFFSS.SS.........',
+  '...........SS.FFFFWWWWWFFF..SS..........',
+  '..........SS...FFFFWWWFFF...............',
+  '..........SS...FFFFFWFFFF...............',
+  '..............YYYYYYYYYYYY..............',
+  '............ffffffffffffffff............',
+  '...........VVVvVVVVvVVVVvVVVV...........',
+  '..........VVVVvVYVVvVVVVvVYVVV..........',
+  '..........VVVVvVVVVvVVYVvVVVVV..........',
+  '.........VVVVYvVVVVvVVVVvVVYVVV.........',
+  '.........ffffffffffffffffffffff.........',
+  '..........FFFFFFFFFFFFFFFFFFFF..........',
+  '...............SSS....SSS...............',
+  '...............SSS....SSS...............',
+  '..............SSS.......SSS.............',
+  '.............KKKK........KKKK...........',
+  '............KKKKK........KKKKK..........',
+  '............WWWWW........WWWWW..........'
 ];
-var RHANA_LEGS_A=[
-  '.........Ss......Ss.........',
-  '........Ss........Ss........',
-  '........Ss.........RpRR.....',
-  '.......Ss..........TTTT.....',
-  '......RpRR..................',
-  '......TTTT..................'
+var RHANA_RUN_B=[
+  '........................................',
+  '..................GGGG..................',
+  '.................GGGGGG.................',
+  '................GGRRRRGG................',
+  '..........GGG...GRWRRRRG...GGG..........',
+  '.........GWTTGHDGGRRRRGGDHGWTTG.........',
+  '.......DDGTTTGDhGGGRRGGGLDGTTTGDD.......',
+  '.....DDHDGGGGGDGGGGGGGGGGDGGGGGDHDD.....',
+  '....DhLDHDGGGTGGGGGRRGGGGGTGGGDHDhLD....',
+  '...DDLhLLHggggggggggggggggggggHLLLhDD...',
+  '...DDDDHHHHHHLLHHHHLLHHHHLLHHHHHHDDDD...',
+  '..DhLDHHHHHHHHHHHHHHHHHHHHHHHHHHHHDhLD..',
+  '..DLhLLHHHHSDDSSDDSSDDSSDDSSSHHHHLLLhD..',
+  '..DDDHDDHHSSSSSSSSSSSSSSSSSSSSHHDDHDDD..',
+  '..DDDDhLPPPPSSPPPPSSSSPPPPSSPPPPhLDDDD..',
+  '..DhLDLPpPEPPPPEPpPPPPpPEPPPPEPpPhDhLD..',
+  '..DLLLDPPSSWWEESSPPPPPPSSWWEESSPPDLLhD..',
+  '..DDDDDPPSSEEEESSPPSSPPSSEEEESSPPDDDDD..',
+  '..DDDhLDpPSEEEWSPpSSSSpPSEEEWSPpDhLDDD..',
+  '..DhDLhDPPSSEESSPPSSSSPPSSEESSPPDLhDLD..',
+  '..DLhDDLHPPSSSSPPSSSSSSPPSSSSPPHLDDLhD..',
+  '...DDHDDHSPPPPPPSSSSSSSSPPPPPPSHDDHDD...',
+  '....DDhLDHSPPPPSSSSSsSSSSPPPPSHDhLDD....',
+  '...DhDLhDBBBPPSSSSSSSSSSSSPPBBBDLhDLD...',
+  '...DLhDDLLBBSSSSSMSSSSMSSSSSBBLLDDLhD...',
+  '....DDhLDHHHSSSSSSMMMMSSSSSSHHHDhLDD....',
+  '.....DLhDHHHHHSSSSSSSSSSSSHHHHHDLhD.....',
+  '......DDDHHHH...SSSSSSSS...HHHHDDD......',
+  '..................SSSS..................',
+  '.........SS...ffffffffffff..............',
+  '.........SS.SSFFFFWWFWWFFFSS............',
+  '..........SS..FFFFWWWWWFFF.SS...........',
+  '...............FFFFWWWFFF...SS..........',
+  '...............FFFFFWFFFF...SS..........',
+  '..............YYYYYYYYYYYY..............',
+  '............ffffffffffffffff............',
+  '...........VVVvVVVVvVVVVvVVVV...........',
+  '..........VVVVvVYVVvVVVVvVYVVV..........',
+  '..........VVVVvVVVVvVVYVvVVVVV..........',
+  '.........VVVVYvVVVVvVVVVvVVYVVV.........',
+  '.........ffffffffffffffffffffff.........',
+  '..........FFFFFFFFFFFFFFFFFFFF..........',
+  '...............SSS....SSS...............',
+  '...............SSS....SSS...............',
+  '...............SSS....SSS...............',
+  '...............KKKK...KKKK..............',
+  '..............KKKKK..KKKKK..............',
+  '..............WWWWW..WWWWW..............'
 ];
-var RHANA_LEGS_B=[
-  '.........sS......sS.........',
-  '........sS........sS........',
-  '.....RRpR.........sS........',
-  '.....TTTT..........sS.......',
-  '..................RRpR......',
-  '..................TTTT......'
+var RHANA_JUMP=[
+  '........................................',
+  '..................GGGG..................',
+  '.................GGGGGG.................',
+  '................GGRRRRGG................',
+  '..........GGG...GRWRRRRG...GGG..........',
+  '.........GWTTGHDGGRRRRGGDHGWTTG.........',
+  '.......DDGTTTGDhGGGRRGGGLDGTTTGDD.......',
+  '.....DDHDGGGGGDGGGGGGGGGGDGGGGGDHDD.....',
+  '....DhLDHDGGGTGGGGGRRGGGGGTGGGDHDhLD....',
+  '...DDLhLLHggggggggggggggggggggHLLLhDD...',
+  '...DDDDHHHHHHLLHHHHLLHHHHLLHHHHHHDDDD...',
+  '..DhLDHHHHHHHHHHHHHHHHHHHHHHHHHHHHDhLD..',
+  '..DLhLLHHHHSDDSSDDSSDDSSDDSSSHHHHLLLhD..',
+  '..DDDHDDHHSSSSSSSSSSSSSSSSSSSSHHDDHDDD..',
+  '..DDDDhLPPPPSSPPPPSSSSPPPPSSPPPPhLDDDD..',
+  '..DhLDLPpPEPPPPEPpPPPPpPEPPPPEPpPhDhLD..',
+  '..DLLLDPPSSWWEESSPPPPPPSSWWEESSPPDLLhD..',
+  '..DDDDDPPSSEEEESSPPSSPPSSEEEESSPPDDDDD..',
+  '..DDDhLDpPSEEEWSPpSSSSpPSEEEWSPpDhLDDD..',
+  '..DhDLhDPPSSEESSPPSSSSPPSSEESSPPDLhDLD..',
+  '..DLhDDLHPPSSSSPPSSSSSSPPSSSSPPHLDDLhD..',
+  '...DDHDDHSPPPPPPSSSSSSSSPPPPPPSHDDHDD...',
+  '....DDhLDHSPPPPSSSSSsSSSSPPPPSHDhLDD....',
+  '...DhDLhDBBBPPSSSSSSSSSSSSPPBBBDLhDLD...',
+  '...DLhDDLLBBSSSSSMSSSSMSSSSSBBLLDDLhD...',
+  '....SShLDHHHSSSSSSMMMMSSSSSSHHHDhLSS....',
+  '.....SShDHHHHHSSSSSSSSSSSSHHHHHDLSS.....',
+  '......DSSHHHH...SSSSSSSS...HHHHSSD......',
+  '.........SS.......SSSS.......SS.........',
+  '...........SS.ffffffffffff.SS...........',
+  '..............FFFFWWFWWFFF..............',
+  '..............FFFFWWWWWFFF..............',
+  '...............FFFFWWWFFF...............',
+  '...............FFFFFWFFFF...............',
+  '..............YYYYYYYYYYYY..............',
+  '............ffffffffffffffff............',
+  '...........VVVvVVVVvVVVVvVVVV...........',
+  '..........VVVVvVYVVvVVVVvVYVVV..........',
+  '..........VVVVvVVVVvVVYVvVVVVV..........',
+  '.........VVVVYvVVVVvVVVVvVVYVVV.........',
+  '.........ffffffffffffffffffffff.........',
+  '..........FFFFFFFFFFFFFFFFFFFF..........',
+  '..............SSS......SSS..............',
+  '.............SSS........SSS.............',
+  '............KKKK........KKKK............',
+  '...........KKKKK........KKKKK...........',
+  '...........WWWWW........WWWWW...........',
+  '........................................'
 ];
-var RHANA_LEGS_JUMP=[
-  '.........Ss......Ss.........',
-  '........Ss........Ss........',
-  '......RpRR........RRpR......',
-  '......TTTT........TTTT......',
-  '............................',
-  '............................'
+var MINGAU_WING_UP=[
+  '..............................',
+  '............c.cc.c............',
+  '............CcRRcC............',
+  '...uu.ww...CCCCCCCC...ww.uu...',
+  '..uuuwiwwwwwwwwwwwwwwwwiwuuu..',
+  '..unuwwwwwwwwwwwwwwwwwwwwunu..',
+  '...uuwwwwwwwwwwwwwwwwwwwkuu...',
+  '.....wwwwwwwwwwwwwwwwwwwk.....',
+  '.....wwwwwWewwwwwwWewwwwk.....',
+  '.....wwwwweewwwwwweewwwwk.....',
+  '.....wwiiwwwwwiiwwwwwiiwk.....',
+  '...kkkwwwwwwwewwewwwwwwkkkk...',
+  '...kk..wwwwwwweewwwwwwwk.kk...',
+  '.........wwwwwwwwwwww.........',
+  '..........wwwwRRwwww..wi......',
+  '.........wwwwkkkkwwww.ww......',
+  '.........wwwwkkkkwwwwww.......',
+  '..........wwwwwwwwww..........',
+  '..........wwwwwwwwww..........',
+  '.........www......www.........',
+  '.........wiw......wiw.........',
+  '..............................',
+  '..............................',
+  '..............................'
 ];
-var RHANA_ARMS_A=[[5,16],[4,17],[4,18],[3,19],[22,16],[23,17],[23,18]];
-var RHANA_ARMS_B=[[5,16],[4,17],[4,18],[22,17],[23,18],[23,19]];
-var RHANA_ARMS_JUMP=[[5,14],[4,13],[3,12],[24,12],[23,13],[22,14]];
-var MINGAU_PIXELS=[
-  '.........c.cc.c.........',
-  '.........CcRRcC.........',
-  '....w....CCCCCC....w....',
-  '....wi..wwwwwwww..iww...',
-  '.uu.wwwwwwwwwwwwwwww.uu.',
-  'uuuu.wwwwwwwwwwwwww.uuu.',
-  'vuu.wwwwwwwwwwwwwwwwuuv.',
-  'vvu.wwwwwwwwwwwwwwwwuvv.',
-  '.v..wwwEEwwwwwwEEwwk.v..',
-  '....wwwwwwwiiwwwwwwk....',
-  '....wBBwwwwwwwwBBwwk....',
-  '.....wwwwwewwewwwwk.....',
-  '......wwwwwwwwwwwwk.....',
-  '.......wwwwwwwwwwwww....',
-  '.......wwkkkkkkwwwkw....',
-  '.......wwwwwwww....wk...',
-  '.......www....www.......',
-  '......wiww....wwiw......'
+var MINGAU_WING_DOWN=[
+  '..............................',
+  '............c.cc.c............',
+  '............CcRRcC............',
+  '......ww...CCCCCCCC...ww......',
+  '.....wiwwwwwwwwwwwwwwwwiw.....',
+  '.....wwwwwwwwwwwwwwwwwwww.....',
+  '.....wwwwwwwwwwwwwwwwwwwk.....',
+  '.....wwwwwwwwwwwwwwwwwwwk.....',
+  '..uuuwwwwwWewwwwwwWewwwwkuuu..',
+  '..unuwwwwweewwwwwweewwwwkunu..',
+  '...uuwwiiwwwwwiiwwwwwiiwkuu...',
+  '...kkkwwwwwwwewwewwwwwwkkkk...',
+  '...kk..wwwwwwweewwwwwwwk.kk...',
+  '.........wwwwwwwwwwww.........',
+  '..........wwwwRRwwww..wi......',
+  '.........wwwwkkkkwwww.ww......',
+  '.........wwwwkkkkwwwwww.......',
+  '..........wwwwwwwwww..........',
+  '..........wwwwwwwwww..........',
+  '.........www......www.........',
+  '.........wiw......wiw.........',
+  '..............................',
+  '..............................',
+  '..............................'
 ];
 
-function makeSprite(rows,overlay){
+function makeSprite(rows){
   var h=rows.length,w=rows[0].length;
   var cv=document.createElement('canvas');cv.width=w;cv.height=h;
   var g=cv.getContext('2d');
@@ -525,24 +656,13 @@ function makeSprite(rows,overlay){
     if(ch==='.'||!PIXEL_PALETTE[ch])continue;
     g.fillStyle=PIXEL_PALETTE[ch];g.fillRect(x,y,1,1);
   }
-  if(overlay)overlay.forEach(function(pt){
-    g.fillStyle=PIXEL_PALETTE.S;g.fillRect(pt[0],pt[1],1,1);
-  });
   return cv;
 }
-var rhanaRunA=makeSprite(RHANA_BASE.concat(RHANA_LEGS_A),RHANA_ARMS_A);
-var rhanaRunB=makeSprite(RHANA_BASE.concat(RHANA_LEGS_B),RHANA_ARMS_B);
-var rhanaJump=makeSprite(RHANA_BASE.concat(RHANA_LEGS_JUMP),RHANA_ARMS_JUMP);
-var mingauWingUp=makeSprite(MINGAU_PIXELS);
-var mingauWingDown=(function(){
-  var rows=MINGAU_PIXELS.map(function(r){return r.split('');});
-  for(var y=4;y<=10;y++)for(var x=0;x<24;x++)
-    if((x<4||x>19)&&(rows[y][x]==='u'||rows[y][x]==='v'))rows[y][x]='.';
-  [[0,8,'u'],[1,8,'u'],[2,8,'u'],[0,9,'v'],[1,9,'v'],[2,9,'u'],[1,10,'v'],
-   [21,8,'u'],[22,8,'u'],[23,8,'u'],[21,9,'u'],[22,9,'v'],[23,9,'v'],[22,10,'v']
-  ].forEach(function(p){rows[p[1]][p[0]]=p[2];});
-  return makeSprite(rows.map(function(r){return r.join('');}));
-})();
+var rhanaRunA=makeSprite(RHANA_RUN_A);
+var rhanaRunB=makeSprite(RHANA_RUN_B);
+var rhanaJump=makeSprite(RHANA_JUMP);
+var mingauWingUp=makeSprite(MINGAU_WING_UP);
+var mingauWingDown=makeSprite(MINGAU_WING_DOWN);
 
 function drawRhana(x,feetY){
   var air=!player.grounded,running=player.grounded;
@@ -553,13 +673,13 @@ function drawRhana(x,feetY){
   if(shadowY!==null){
     var dist=Math.max(0.25,Math.min(1,1-(shadowY-feetY)/260));
     ctx.fillStyle='rgba(90,25,110,'+(0.30*dist)+')';
-    ctx.beginPath();ctx.ellipse(x,shadowY-2,30*dist+6,6.5*dist+1.5,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x,shadowY-2,40*dist+8,7.5*dist+1.5,0,0,6.29);ctx.fill();
   }
   var sprite=air?rhanaJump:(Math.floor(player.run/Math.PI)%2?rhanaRunB:rhanaRunA);
   var bobY=running?Math.abs(Math.sin(player.run))*-3:0;
   ctx.save();ctx.translate(x,feetY+bobY);ctx.rotate(player.tilt||0);
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sprite,-56,-116,112,116);
+  ctx.drawImage(sprite,-76,-182,152,182);
   ctx.restore();
 }
 
@@ -567,7 +687,7 @@ function drawMingau(x,y){
   var sprite=Math.sin(time*16)>0?mingauWingUp:mingauWingDown;
   ctx.save();ctx.translate(x,y+Math.sin(time*3.2)*5);
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(sprite,-36,-27,72,54);
+  ctx.drawImage(sprite,-45,-36,90,72);
   ctx.restore();
 }
 
@@ -584,9 +704,15 @@ function draw(){
   ctx.globalAlpha=1;
   if(player){
     var px=playerX();
+    var targetX=state==='menu'?Math.max(84,Math.min(W*0.16,220)):px;
+    if(displayX===null)displayX=targetX;
+    displayX+=(targetX-displayX)*0.12;
+    var targetMY=Math.max(118,player.y-140);
+    if(mingauY===null)mingauY=targetMY;
+    mingauY+=(targetMY-mingauY)*0.08;
     if(state!=='over'||player.y<H+40){
-      drawMingau(Math.max(38,px-84),player.y-104);
-      drawRhana(px,player.y);
+      drawMingau(displayX+96,mingauY);
+      drawRhana(displayX,player.y);
     }
   }
   // nuvenzinhas na parte de baixo
