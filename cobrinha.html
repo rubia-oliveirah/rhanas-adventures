@@ -78,7 +78,7 @@
       .castle { position: absolute; left: -2px; top: 10px; width: 48px; opacity: .95; }
       h1 {
         font-family: "Baloo 2", "Nunito", sans-serif;
-        font-size: clamp(1.9rem, 8.5vw, 2.7rem);
+        font-size: clamp(1.7rem, 7vw, 2.35rem);
         line-height: 1.02; margin: 0; font-weight: 800; letter-spacing: .2px;
         color: var(--purple-dark);
       }
@@ -166,25 +166,32 @@
       .hint { margin: 12px 0 0; color: var(--muted); font-weight: 800; font-size: .9rem; text-align: center; }
 
       .dpad {
-        margin-top: 14px;
+        margin-top: 12px;
         display: grid;
-        grid-template-columns: repeat(3, 68px);
-        grid-template-rows: repeat(3, 68px);
-        gap: 6px;
+        grid-template-columns: repeat(3, 76px);
+        grid-template-rows: repeat(3, 72px);
+        gap: 8px;
         touch-action: none;
         user-select: none; -webkit-user-select: none;
+        -webkit-touch-callout: none;
       }
       .dpad button {
-        border: 2px solid var(--card-border);
-        background: var(--btn); color: var(--purple);
-        border-radius: 20px; cursor: pointer;
+        border: 3px solid var(--purple);
+        background: linear-gradient(160deg, var(--btn), var(--pink-soft));
+        color: var(--purple-dark);
+        border-radius: 22px; cursor: pointer;
         display: flex; align-items: center; justify-content: center;
-        box-shadow: 0 5px 0 rgba(76,29,149,.25);
+        box-shadow: 0 6px 0 rgba(76,29,149,.4), 0 12px 22px rgba(76,29,149,.22);
         transition: transform .08s ease, box-shadow .08s ease, background .08s ease;
         padding: 0;
+        touch-action: none;
+        user-select: none; -webkit-user-select: none;
+        -webkit-touch-callout: none;
       }
-      @media (prefers-color-scheme: dark) { .dpad button { color: #f0abfc; } }
-      .dpad button svg { width: 30px; height: 30px; pointer-events: none; }
+      @media (prefers-color-scheme: dark) {
+        .dpad button { border-color: #c084fc; color: #fdf4ff; background: linear-gradient(160deg, #5b21b6, #9d2c6e); }
+      }
+      .dpad button svg { width: 38px; height: 38px; pointer-events: none; }
       .dpad button.pressed, .dpad button:active {
         transform: translateY(4px); box-shadow: 0 1px 0 rgba(76,29,149,.25);
         background: var(--pink-soft); color: #831843;
@@ -198,8 +205,41 @@
       }
       .dpad .right { grid-area: 2 / 3; }
       .dpad .down { grid-area: 3 / 2; }
-      @media (min-width: 700px) {
-        .dpad { grid-template-columns: repeat(3, 60px); grid-template-rows: repeat(3, 60px); }
+      /* Celular: tabuleiro e setinhas juntos na mesma tela, sem rolar.
+         O tabuleiro encolhe o que for preciso para as setinhas caberem
+         inteiras abaixo dele (descontando a barra inferior do aparelho). */
+      @media (max-width: 640px) {
+        main { padding: 8px 10px 8px; }
+        header { padding: 0 38px; }
+        .castle { width: 34px; top: 2px; }
+        .moon { width: 28px; height: 28px; }
+        h1 { font-size: clamp(1.15rem, 5.9vw, 1.7rem); white-space: nowrap; }
+        .subtitle { display: none; }
+        .hud { margin: 8px 0 6px; }
+        .pill { padding: 3px 6px 4px; border-radius: 14px; }
+        .pill .label { font-size: .6rem; }
+        .pill .value { font-size: 1.15rem; }
+        .toolbar { margin-bottom: 6px; }
+        .tool-btn { min-height: 38px; padding: 5px 13px; font-size: .88rem; }
+        .board-wrap {
+          width: min(96vw, 500px, max(230px, calc(100dvh - 374px - max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)))));
+          min-width: 0;
+        }
+        /* a instrução já está na tela inicial do tabuleiro */
+        .hint { display: none; }
+        .overlay { padding: 12px 14px; }
+        .overlay .big-emoji { font-size: 1.9rem; margin-bottom: 2px; }
+        .overlay h2 { font-size: 1.3rem; margin-bottom: 4px; }
+        .overlay p { font-size: .88rem; line-height: 1.3; margin-bottom: 10px; }
+        .final-score { font-size: .98rem !important; }
+        .record-badge { margin-bottom: 8px; font-size: .82rem; }
+        .play-btn { font-size: 1.08rem; padding: 9px 28px; min-height: 46px; }
+        .dpad {
+          margin-top: 10px;
+          grid-template-columns: repeat(3, 78px);
+          grid-template-rows: repeat(3, 66px);
+        }
+        footer { display: none; }
       }
       footer { margin-top: 18px; color: var(--muted); font-weight: 700; font-size: .85rem; text-align: center; }
       footer .heart { color: var(--pink); }
@@ -278,12 +318,12 @@
           <h2 id="overlayTitle">Pronta para brilhar?</h2>
           <p class="final-score" id="finalScore" style="display:none"></p>
           <span class="record-badge" id="recordBadge">👑 Novo recorde!</span>
-          <p id="overlayText">Deslize o dedo no tabuleiro, toque nas setinhas ou use as setas do teclado. Cada estrelinha vale <b>10 pontos</b> — e de vez em quando aparece um coração valendo <b>30</b>!</p>
+          <p id="overlayText">Toque nas <b>setinhas</b> abaixo do tabuleiro para guiar a cobrinha (ou deslize o dedo / use o teclado). Cada estrelinha vale <b>10 pontos</b> — e de vez em quando aparece um coração valendo <b>30</b>!</p>
           <button class="play-btn" id="playBtn" type="button">▶ Jogar</button>
         </div>
       </div>
 
-      <p class="hint">👆 Deslize o dedo, toque nas setinhas ou use ← ↑ ↓ → / WASD</p>
+      <p class="hint">👆 Toque nas setinhas para guiar a cobrinha<span class="hint-keys"> — ou deslize o dedo / use ← ↑ ↓ →</span></p>
 
       <div class="dpad" aria-label="Botões de direção">
         <button class="up" type="button" data-dir="up" aria-label="Ir para cima">
@@ -849,7 +889,8 @@
         // ---------- controles ----------
         function pressDir(name, btn) {
           ensureAudio();
-          if (state === "ready" || state === "over") { /* espera o botão Jogar */ }
+          if (state === "ready") { startGame(); }
+          else if (state === "over") { /* espera o botão Jogar de novo */ }
           else if (state === "paused") { resumeGame(); }
           queueDir(name);
           if (btn) {
@@ -862,9 +903,15 @@
           var name = btn.getAttribute("data-dir");
           btn.addEventListener("pointerdown", function (e) {
             e.preventDefault();
+            // solta a captura para poder deslizar o dedo de uma setinha para outra
+            try { btn.releasePointerCapture(e.pointerId); } catch (err) {}
             pressDir(name, btn);
           });
+          btn.addEventListener("pointerenter", function (e) {
+            if (e.buttons > 0) pressDir(name, btn);
+          });
           btn.addEventListener("click", function (e) { e.preventDefault(); });
+          btn.addEventListener("contextmenu", function (e) { e.preventDefault(); });
         });
 
         // deslizar o dedo no tabuleiro
