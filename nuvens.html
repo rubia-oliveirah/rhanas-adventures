@@ -159,11 +159,13 @@ var state='menu'; // menu | playing | over
 var clouds=[],items=[],particles=[],bgStars=[],bgClouds=[];
 var player,speed,distance,hearts,stars,best=0,time=0,lastTs=0,hintTimer=0;
 var displayX=null,mingauY=null;
-for(var i=0;i<90;i++)bgStars.push({x:Math.random(),y:Math.random()*0.75,r:Math.random()*1.8+0.6,p:Math.random()*6.28});
-for(var j=0;j<9;j++)bgClouds.push({x:Math.random(),y:0.08+Math.random()*0.55,s:0.5+Math.random()*0.9,v:0.004+Math.random()*0.008});
+for(var i=0;i<115;i++)bgStars.push({x:Math.random(),y:Math.random()*0.75,r:Math.random()*1.8+0.6,p:Math.random()*6.28});
+for(var j=0;j<11;j++)bgClouds.push({x:Math.random(),y:0.08+Math.random()*0.55,s:0.5+Math.random()*0.9,v:0.004+Math.random()*0.008});
 
 function groundBase(){return H*0.72;}
-function playerX(){return Math.max(92,Math.min(W*0.32,300));}
+/* câmera afastada: mundo desenhado em ~80% do tamanho anterior,
+   com a Rhana um pouco mais à esquerda para ver mais nuvens à frente */
+function playerX(){return Math.max(78,Math.min(W*0.27,250));}
 
 function makeCloud(x,w,y){return{x:x,w:w,y:y,seed:Math.random()*10};}
 function spawnItems(c){
@@ -172,25 +174,25 @@ function spawnItems(c){
     var count=1+Math.floor(Math.random()*3);
     var type=Math.random()<0.55?'heart':'star';
     for(var k=0;k<count;k++){
-      items.push({x:c.x+c.w*(0.25+0.25*k),y:c.y-64-Math.sin(k/(Math.max(count-1,1))*Math.PI)*26,
+      items.push({x:c.x+c.w*(0.25+0.25*k),y:c.y-52-Math.sin(k/(Math.max(count-1,1))*Math.PI)*20,
                   type:type,taken:false,p:Math.random()*6.28});
     }
   }
 }
 function nextCloud(prev){
-  var gap=70+Math.random()*70+Math.min(50,(speed-230)*0.12);
-  gap=Math.max(60,Math.min(gap,W*0.34));
-  var w=170+Math.random()*170;
-  var y=prev.y+(Math.random()*2-1)*H*0.13;
-  y=Math.max(H*0.42,Math.min(H*0.80,y));
+  var gap=56+Math.random()*56+Math.min(40,(speed-190)*0.12);
+  gap=Math.max(48,Math.min(gap,W*0.30));
+  var w=136+Math.random()*136;
+  var y=prev.y+(Math.random()*2-1)*H*0.105;
+  y=Math.max(H*0.45,Math.min(H*0.79,y));
   var c=makeCloud(prev.x+prev.w+gap,w,y);
   spawnItems(c);
   return c;
 }
 function reset(){
   clouds=[];items=[];particles=[];
-  speed=235;distance=0;hearts=0;stars=0;
-  var first=makeCloud(-60,W*0.85+220,groundBase());
+  speed=190;distance=0;hearts=0;stars=0;
+  var first=makeCloud(-50,W*0.78+180,groundBase());
   clouds.push(first);
   while(clouds[clouds.length-1].x+clouds[clouds.length-1].w<W+500)
     clouds.push(nextCloud(clouds[clouds.length-1]));
@@ -202,7 +204,7 @@ function updateHud(){
   heartsEl.textContent=hearts;
   bestEl.textContent=best;
 }
-function score(){return Math.floor(distance/28)+hearts*10+stars*5;}
+function score(){return Math.floor(distance/22)+hearts*10+stars*5;}
 
 function startGame(){
   ensureAudio();reset();
@@ -217,7 +219,7 @@ function gameOver(){
   if(isBest)best=s;
   updateHud();
   finalScore.textContent=s+' pontos'+(isBest&&s>0?' 🏆 Novo recorde!':'');
-  finalDetail.textContent='💗 '+hearts+' corações · ⭐ '+stars+' estrelinhas · 🏃 '+Math.floor(distance/28)+' metros de céu';
+  finalDetail.textContent='💗 '+hearts+' corações · ⭐ '+stars+' estrelinhas · 🏃 '+Math.floor(distance/22)+' metros de céu';
   overScreen.hidden=false;hintEl.hidden=true;
   live.textContent='Fim de jogo. Você fez '+s+' pontos.';
   burst(playerX(),H-40,26,'#ffd7ef');
@@ -229,10 +231,10 @@ function jump(){
   if(state!=='playing')return;
   ensureAudio();
   if(player.grounded||player.coyote>0){
-    player.vy=-Math.max(560,H*0.92);player.grounded=false;player.jumps=1;player.coyote=0;
+    player.vy=-Math.max(450,H*0.74);player.grounded=false;player.jumps=1;player.coyote=0;
     sJump(false);puff(playerX(),player.y,7);
   }else if(player.jumps<2){
-    player.vy=-Math.max(500,H*0.82);player.jumps=2;
+    player.vy=-Math.max(400,H*0.66);player.jumps=2;
     sJump(true);burst(playerX(),player.y+6,12,'#ffe98a');
   }
 }
@@ -275,7 +277,7 @@ function update(dt){
   }
   if(state!=='playing')return;
 
-  speed=Math.min(520,speed+dt*7.5);
+  speed=Math.min(420,speed+dt*6);
   var dx=speed*dt;distance+=dx;
   if(hintTimer>0){hintTimer-=dt;if(hintTimer<=0)hintEl.style.opacity='0';}
 
@@ -290,17 +292,17 @@ function update(dt){
   if(player.grounded){
     var on=null;
     for(var i=0;i<clouds.length;i++){var c=clouds[i];
-      if(px+16>c.x&&px-16<c.x+c.w&&Math.abs(c.y-player.y)<3){on=c;break;}}
+      if(px+13>c.x&&px-13<c.x+c.w&&Math.abs(c.y-player.y)<3){on=c;break;}}
     if(on){player.y=on.y;player.run+=dt*(9+speed/38);}
     else{player.grounded=false;player.vy=0;player.coyote=0.13;player.jumps=1;}
   }
   if(!player.grounded){
     player.coyote=Math.max(0,player.coyote-dt);
-    player.vy+=Math.max(1500,H*2.45)*dt;
+    player.vy+=Math.max(1200,H*1.96)*dt;
     player.y+=player.vy*dt;
     if(player.vy>0){
       for(var k=0;k<clouds.length;k++){var cl=clouds[k];
-        if(px+18>cl.x&&px-18<cl.x+cl.w&&prevY<=cl.y+14&&player.y>=cl.y){
+        if(px+15>cl.x&&px-15<cl.x+cl.w&&prevY<=cl.y+11&&player.y>=cl.y){
           player.y=cl.y;player.vy=0;player.grounded=true;player.jumps=0;
           sLand();puff(px,player.y,6);break;
         }}
@@ -309,18 +311,18 @@ function update(dt){
   player.tilt=player.grounded?0:Math.max(-0.22,Math.min(0.35,player.vy/2200));
 
   // coletar
-  var cy=player.y-92;
+  var cy=player.y-74;
   items.forEach(function(it){
     if(it.taken)return;
     var ddx=it.x-px,ddy=(it.y+Math.sin(time*3+it.p)*4)-cy;
-    if(ddx*ddx+ddy*ddy<58*58){
+    if(ddx*ddx+ddy*ddy<48*48){
       it.taken=true;
       if(it.type==='heart'){hearts++;burst(it.x,it.y,10,'#ff8fc7');}
       else{stars++;burst(it.x,it.y,10,'#ffe98a');}
       sCollect(it.type==='heart');updateHud();
     }
   });
-  if(Math.floor(distance/28)!==updateHud._d){updateHud._d=Math.floor(distance/28);updateHud();}
+  if(Math.floor(distance/22)!==updateHud._d){updateHud._d=Math.floor(distance/22);updateHud();}
 
   if(player.y>H+70)gameOver();
 }
@@ -338,7 +340,7 @@ function drawBackground(){
   });
   ctx.globalAlpha=1;
   // lua crescente
-  var mx=W-86,my=104,mr=Math.min(44,W*0.11);
+  var mx=W-70,my=92,mr=Math.min(36,W*0.09);
   ctx.save();
   var glow=ctx.createRadialGradient(mx,my,mr*0.4,mx,my,mr*2.1);
   glow.addColorStop(0,'rgba(255,238,176,.45)');glow.addColorStop(1,'rgba(255,238,176,0)');
@@ -351,9 +353,9 @@ function drawBackground(){
   ctx.fill('evenodd');
   ctx.restore();
   // castelo distante
-  drawCastle(W*0.06,H*0.66,Math.min(1.15,W/700+0.35));
+  drawCastle(W*0.05,H*0.68,Math.min(0.92,W/880+0.28));
   // nuvens de fundo
-  bgClouds.forEach(function(c){drawCloudShape(c.x*W,c.y*H,120*c.s,34*c.s,'rgba(255,214,238,0.35)');});
+  bgClouds.forEach(function(c){drawCloudShape(c.x*W,c.y*H,96*c.s,27*c.s,'rgba(255,214,238,0.35)');});
 }
 function drawCastle(x,base,s){
   ctx.save();ctx.translate(x,base);ctx.scale(s,s);
@@ -381,14 +383,14 @@ function drawCloudShape(x,y,w,h,fill){
 }
 function drawPlatform(c){
   // sombra suave embaixo
-  drawCloudShape(c.x+6,c.y+16,c.w,54,'rgba(90,25,110,0.35)');
-  drawCloudShape(c.x,c.y-24,c.w,62,'#ffffff');
-  drawCloudShape(c.x+4,c.y-16,c.w-8,50,'#ffeef7');
+  drawCloudShape(c.x+5,c.y+13,c.w,44,'rgba(90,25,110,0.35)');
+  drawCloudShape(c.x,c.y-19,c.w,50,'#ffffff');
+  drawCloudShape(c.x+3,c.y-13,c.w-6,40,'#ffeef7');
   // brilhinhos
   ctx.fillStyle='rgba(255,183,221,0.9)';
   for(var i=0;i<3;i++){
     var sx=c.x+c.w*(0.22+0.28*i)+Math.sin(c.seed+i*2)*8;
-    star4(sx,c.y-8,5);
+    star4(sx,c.y-6,4);
   }
 }
 function star4(x,y,r){
@@ -425,9 +427,9 @@ function drawItem(it){
   var y=it.y+Math.sin(time*3+it.p)*5;
   ctx.save();
   ctx.shadowColor=it.type==='heart'?'rgba(255,110,180,.95)':'rgba(255,220,90,.95)';
-  ctx.shadowBlur=16;
-  if(it.type==='heart')drawHeart(it.x,y,1.25,'#ff5fa8');
-  else drawStar(it.x,y,17,'#ffd93c');
+  ctx.shadowBlur=13;
+  if(it.type==='heart')drawHeart(it.x,y,1.05,'#ff5fa8');
+  else drawStar(it.x,y,14,'#ffd93c');
   ctx.restore();
 }
 
@@ -467,13 +469,13 @@ function drawRhana(x,feetY){
   for(var i=0;i<clouds.length;i++){var c=clouds[i];
     if(x>c.x&&x<c.x+c.w&&c.y>=feetY-4&&(shadowY===null||c.y<shadowY))shadowY=c.y;}
   if(shadowY!==null){
-    var dist=Math.max(0.25,Math.min(1,1-(shadowY-feetY)/260));
+    var dist=Math.max(0.25,Math.min(1,1-(shadowY-feetY)/210));
     ctx.fillStyle='rgba(90,25,110,'+(0.30*dist)+')';
-    ctx.beginPath();ctx.ellipse(x,shadowY-2,40*dist+8,7.5*dist+1.5,0,0,6.29);ctx.fill();
+    ctx.beginPath();ctx.ellipse(x,shadowY-2,32*dist+6,6*dist+1.2,0,0,6.29);ctx.fill();
   }
   var phase=player.run;
   var bobY=running?Math.abs(Math.sin(phase))*-3.5:0;
-  var s=Math.max(1.25,Math.min(1.7,H/430));
+  var s=Math.max(1.0,Math.min(1.36,H/540));
   ctx.save();
   ctx.translate(x,feetY+bobY);
   ctx.rotate(player.tilt||0);
@@ -632,7 +634,7 @@ function drawRhana(x,feetY){
 
 function drawMingau(x,y){
   var bob=Math.sin(time*3.2)*3;
-  var s=Math.max(1.05,Math.min(1.45,H/560));
+  var s=Math.max(0.85,Math.min(1.16,H/700));
   ctx.save();
   ctx.translate(x,y+bob);
   ctx.scale(s,s);
@@ -723,21 +725,21 @@ function draw(){
   ctx.globalAlpha=1;
   if(player){
     var px=playerX();
-    var targetX=state==='menu'?Math.max(84,Math.min(W*0.16,220)):px;
+    var targetX=state==='menu'?Math.max(70,Math.min(W*0.14,185)):px;
     if(displayX===null)displayX=targetX;
     displayX+=(targetX-displayX)*0.12;
-    var targetMY=Math.max(118,player.y-140);
+    var targetMY=Math.max(102,player.y-114);
     if(mingauY===null)mingauY=targetMY;
     mingauY+=(targetMY-mingauY)*0.08;
     if(state!=='over'||player.y<H+40){
-      drawMingau(displayX+96,mingauY);
+      drawMingau(displayX+78,mingauY);
       drawRhana(displayX,player.y);
     }
   }
   // nuvenzinhas na parte de baixo
-  for(var i=0;i<6;i++){
-    var bx=((i*0.22-(time*0.012)%0.22)%1.3)*W-60;
-    drawCloudShape(bx,H-34+((i%2)*14),190,52,'rgba(255,220,242,0.5)');
+  for(var i=0;i<7;i++){
+    var bx=((i*0.19-(time*0.012)%0.19)%1.3)*W-50;
+    drawCloudShape(bx,H-28+((i%2)*11),155,42,'rgba(255,220,242,0.5)');
   }
 }
 
