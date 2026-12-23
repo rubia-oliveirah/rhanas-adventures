@@ -1,6 +1,6 @@
 # Mundo da Rhana 👑✨
 
-Os joguinhos da princesinha Rhana — de tiara, óculos rosa de coração e trança azul — e do seu gatinho branco de coroinha.
+Os joguinhos da princesinha Rhana — de tiara, óculos rosa de coração e trança azul — e do Mingau, seu gatinho branco de coroinha.
 
 ## Jogar
 
