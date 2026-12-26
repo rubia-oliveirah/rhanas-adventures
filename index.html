@@ -12,6 +12,12 @@
 <meta property="og:image" content="https://rubia-oliveirah.github.io/rhanas-adventures/preview-mundo-da-rhana.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#4a1a7a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Mundo da Rhana" />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>👑</text></svg>" />
 <title>Mundo da Rhana 👑✨</title>
 <style>
@@ -23,11 +29,12 @@
     display: flex; flex-direction: column; align-items: center;
     padding: 32px 18px 28px; text-align: center; position: relative;
   }
-  .stars { position: fixed; inset: 0; pointer-events: none; }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
   .stars span { position: absolute; color: #ffd93d; opacity: .85; animation: twinkle 2.4s ease-in-out infinite alternate; }
   @keyframes twinkle { from { opacity: .25; transform: scale(.8); } to { opacity: 1; transform: scale(1.15); } }
-  .moon { position: fixed; top: 26px; right: 30px; width: 64px; height: 64px; border-radius: 50%;
-    background: #ffe9f4; box-shadow: 0 0 34px 8px rgba(255,182,217,.55); pointer-events: none; }
+  .moon { position: fixed; top: 14px; right: 14px; width: 46px; height: 46px; border-radius: 50%;
+    background: #ffe9f4; box-shadow: 0 0 26px 6px rgba(255,182,217,.45); pointer-events: none; z-index: 0; opacity: .9; }
+  h1, .sub, .games, footer { position: relative; z-index: 1; }
   h1 { font-size: clamp(2.2rem, 9vw, 3.6rem); letter-spacing: .02em; text-shadow: 0 3px 0 #b03a7a, 0 6px 18px rgba(0,0,0,.4); }
   .sub { margin: 8px 0 30px; font-size: clamp(1rem, 4vw, 1.25rem); color: #ffd6ec; max-width: 34rem; }
   .games { display: grid; gap: 20px; width: 100%; max-width: 560px; }
@@ -81,6 +88,7 @@
     <span class="play">▶ Jogar</span>
   </a>
 </main>
+<button id="instalar" hidden style="position:relative;z-index:1;margin-top:26px;padding:14px 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd93d,#ffb703);color:#4a1a7a;font:inherit;font-weight:800;font-size:1.1rem;box-shadow:0 5px 0 #b07d00;cursor:pointer">📲 Instalar o app na tela inicial</button>
 <footer>
   Feito com carinho para a Rhana 💜 · Sem anúncios e sem coleta de dados ·
   <a href="privacidade.html">Política de privacidade</a>
@@ -96,6 +104,14 @@
     s.style.animationDelay = (Math.random() * 2.4) + 's';
     box.appendChild(s);
   }
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  let convite = null;
+  const botao = document.getElementById('instalar');
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; botao.hidden = false; });
+  botao.addEventListener('click', async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; botao.hidden = true; });
+  window.addEventListener('appinstalled', () => { botao.hidden = true; });
 </script>
 </body>
 </html>
