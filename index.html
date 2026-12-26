@@ -88,7 +88,7 @@
     <span class="play">▶ Jogar</span>
   </a>
 </main>
-<button id="instalar" hidden style="position:relative;z-index:1;margin-top:26px;padding:14px 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd93d,#ffb703);color:#4a1a7a;font:inherit;font-weight:800;font-size:1.1rem;box-shadow:0 5px 0 #b07d00;cursor:pointer">📲 Instalar o app na tela inicial</button>
+<button id="instalar" style="position:relative;z-index:1;margin-top:26px;padding:14px 30px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffd93d,#ffb703);color:#4a1a7a;font:inherit;font-weight:800;font-size:1.1rem;box-shadow:0 5px 0 #b07d00;cursor:pointer">📲 Instalar o app na tela inicial</button>
 <footer>
   Feito com carinho para a Rhana 💜 · Sem anúncios e sem coleta de dados ·
   <a href="privacidade.html">Política de privacidade</a>
@@ -109,8 +109,16 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
   let convite = null;
   const botao = document.getElementById('instalar');
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; botao.hidden = false; });
-  botao.addEventListener('click', async () => { if (!convite) return; convite.prompt(); await convite.userChoice; convite = null; botao.hidden = true; });
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); convite = e; });
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+  if (standalone) botao.hidden = true;
+  botao.addEventListener('click', async () => {
+    if (convite) { convite.prompt(); await convite.userChoice; convite = null; return; }
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(ios
+      ? 'Para instalar no iPhone/iPad:\n\n1. Toque no botão Compartilhar do Safari (o quadradinho com a seta para cima)\n2. Toque em "Adicionar à Tela de Início"\n3. Toque em "Adicionar"\n\nPronto: o Mundo da Rhana vira um app na sua tela! 👑'
+      : 'Para instalar:\n\n1. Toque no menu do navegador (⋮)\n2. Toque em "Instalar app" ou "Adicionar à tela inicial"\n\nPronto: o Mundo da Rhana vira um app na sua tela! 👑');
+  });
   window.addEventListener('appinstalled', () => { botao.hidden = true; });
 </script>
 </body>
