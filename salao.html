@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#4a1a7a" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💄</text></svg>" />
+<title>Salão do Reino — Mundo da Rhana</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Baloo 2", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    background: linear-gradient(180deg, #2b1055 0%, #4a1a7a 55%, #7b2d8b 100%);
+    color: #fff; min-height: 100svh; overflow-x: hidden;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 14px 26px; display: flex; flex-direction: column; align-items: center; }
+  .back { align-self: flex-start; color: #ffd6ec; text-decoration: none; font-weight: 800; padding: 8px 4px; }
+  h1 { margin: 2px 0 0; font-size: clamp(1.9rem, 8vw, 2.6rem); text-shadow: 0 3px 0 #b03a7a, 0 6px 18px rgba(0,0,0,.4); text-align: center; }
+  .sub { margin: 4px 0 12px; color: #ffd6ec; font-weight: 700; text-align: center; }
+  #stage {
+    width: min(94vw, 430px); border-radius: 26px; overflow: hidden;
+    border: 3px solid rgba(255,255,255,.4); box-shadow: 0 14px 34px rgba(0,0,0,.35);
+    background: #4a1a7a;
+  }
+  #stage svg { display: block; width: 100%; height: auto; }
+  #msg { min-height: 1.6em; margin: 10px 0 2px; font-size: 1.15rem; font-weight: 800; color: #ffe9f4; text-align: center; }
+  .tabs { width: 100%; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+  .tab {
+    min-height: 48px; padding: 9px 15px; border-radius: 999px; cursor: pointer;
+    border: 2px solid rgba(255,255,255,.4); background: rgba(255,255,255,.13);
+    color: #fff; font: inherit; font-weight: 900; font-size: .98rem;
+  }
+  .tab.ativa { background: linear-gradient(180deg, #ff7eb6, #e84393); border-color: #ffd6ec; box-shadow: 0 4px 0 #a61e63; }
+  .tab:active { transform: scale(.95); }
+  #opcoes {
+    width: 100%; margin-top: 12px; padding: 16px 14px; border-radius: 22px;
+    background: rgba(255,255,255,.11); border: 2px solid rgba(255,255,255,.32);
+  }
+  #opcoes h2 { margin: 0 0 10px; font-size: 1.05rem; color: #ffd6ec; text-align: center; }
+  #opcoes h2:not(:first-child) { margin-top: 16px; }
+  .linha { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .cor {
+    width: 52px; height: 52px; border-radius: 50%; cursor: pointer; position: relative;
+    border: 3px solid rgba(255,255,255,.75); box-shadow: inset -6px -8px 14px rgba(0,0,0,.22), inset 5px 7px 12px rgba(255,255,255,.45), 0 4px 10px rgba(0,0,0,.25);
+  }
+  .cor:active { transform: scale(.92); }
+  .cor.sel { border-color: #ffd93d; box-shadow: 0 0 0 3px rgba(255,217,61,.65), 0 4px 10px rgba(0,0,0,.25); }
+  .cor.sel::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 1.3rem; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .opcao {
+    min-height: 52px; padding: 10px 18px; border-radius: 999px; cursor: pointer;
+    border: 2px solid rgba(255,255,255,.45); background: rgba(255,255,255,.15);
+    color: #fff; font: inherit; font-weight: 900; font-size: 1rem;
+  }
+  .opcao.sel { background: linear-gradient(180deg, #ffd93d, #ffb703); color: #4a1a7a; border-color: #fff3c4; }
+  .opcao:active { transform: scale(.95); }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 14px; }
+  .tool-btn {
+    min-height: 52px; padding: 10px 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.14); color: #fff; font: inherit; font-weight: 900; font-size: 1.02rem; cursor: pointer;
+  }
+  .tool-btn:active { transform: scale(.95); }
+  #btn-foto { background: linear-gradient(180deg, #ff7eb6, #e84393); border: 0; box-shadow: 0 5px 0 #a61e63; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Mundo da Rhana</a>
+  <h1>💄 Salão do Reino 👑</h1>
+  <p class="sub">Maquie a princesa, penteie o cabelo e monte o look!</p>
+
+  <div id="stage">
+  <svg id="princesa" viewBox="0 0 400 420" role="img" aria-label="Princesa para maquiar e pentear">
+    <defs>
+      <linearGradient id="fundo-roxo" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b1470"/><stop offset="1" stop-color="#9333a8"/>
+      </linearGradient>
+      <linearGradient id="fundo-rosa" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f9a8d4"/><stop offset="1" stop-color="#e84393"/>
+      </linearGradient>
+      <linearGradient id="fundo-ceu" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#c4b5fd"/>
+      </linearGradient>
+      <linearGradient id="fundo-noite" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#111827"/><stop offset="1" stop-color="#4c1d95"/>
+      </linearGradient>
+      <linearGradient id="vestido" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ff7eb6"/><stop offset="1" stop-color="#9333a8"/>
+      </linearGradient>
+    </defs>
+    <rect id="fundo" x="0" y="0" width="400" height="420" fill="url(#fundo-roxo)"/>
+    <g fill="#ffd93d" opacity=".85">
+      <path d="M42 52 l4 10 10 1 -8 7 2 10 -8-6 -8 6 2-10 -8-7 10-1z"/>
+      <path d="M348 70 l4 10 10 1 -8 7 2 10 -8-6 -8 6 2-10 -8-7 10-1z"/>
+      <path d="M330 160 l3 8 8 1 -6 5 2 8 -7-5 -7 5 2-8 -6-5 8-1z"/>
+      <circle cx="66" cy="140" r="4"/><circle cx="356" cy="250" r="4"/><circle cx="40" cy="250" r="3"/>
+    </g>
+    <path d="M318 420 v-70 h14 v-18 h14 v18 h14 v-18 h14 v88z" fill="#2b1055" opacity=".55"/>
+    <path d="M14 420 v-52 h12 v-14 h12 v14 h12 v-14 h12 v66z" fill="#2b1055" opacity=".45"/>
+
+    <!-- cabelo atrás -->
+    <g data-estilo="cacheado" data-camada="tras">
+      <circle class="cabelo" cx="140" cy="104" r="44"/><circle class="cabelo" cx="200" cy="86" r="48"/><circle class="cabelo" cx="260" cy="104" r="44"/>
+      <circle class="cabelo" cx="108" cy="152" r="43"/><circle class="cabelo" cx="292" cy="152" r="43"/>
+      <circle class="cabelo" cx="98" cy="208" r="41"/><circle class="cabelo" cx="302" cy="208" r="41"/>
+      <circle class="cabelo" cx="104" cy="264" r="39"/><circle class="cabelo" cx="296" cy="264" r="39"/>
+      <circle class="cabelo" cx="122" cy="314" r="34"/><circle class="cabelo" cx="278" cy="314" r="34"/>
+    </g>
+    <g data-estilo="solto" data-camada="tras" style="display:none">
+      <path class="cabelo" d="M102 322 C80 180 116 66 200 62 C284 66 320 180 298 322 C284 352 248 340 244 302 L156 302 C152 340 116 352 102 322Z"/>
+    </g>
+    <g data-estilo="tranca" data-camada="tras" style="display:none">
+      <path class="cabelo" d="M106 268 C92 150 126 66 200 62 C274 66 308 150 294 268 C282 292 252 284 248 252 L152 252 C148 284 118 292 106 268Z"/>
+    </g>
+    <g data-estilo="coque" data-camada="tras" style="display:none">
+      <circle class="cabelo" cx="200" cy="50" r="40"/>
+      <path class="cabelo" d="M110 230 C100 130 134 68 200 66 C266 68 300 130 290 230 C280 252 254 246 250 220 L150 220 C146 246 120 252 110 230Z"/>
+    </g>
+    <g data-estilo="chiquinhas" data-camada="tras" style="display:none">
+      <circle class="cabelo" cx="88" cy="126" r="40"/><circle class="cabelo" cx="68" cy="172" r="36"/><circle class="cabelo" cx="98" cy="186" r="34"/>
+      <circle class="cabelo" cx="312" cy="126" r="40"/><circle class="cabelo" cx="332" cy="172" r="36"/><circle class="cabelo" cx="302" cy="186" r="34"/>
+      <path class="cabelo" d="M112 220 C104 128 138 68 200 66 C262 68 296 128 288 220 C278 242 254 236 250 212 L150 212 C146 236 122 242 112 220Z"/>
+    </g>
+
+    <!-- corpo e rosto -->
+    <rect x="182" y="272" width="36" height="48" rx="14" fill="#dfa173"/>
+    <path d="M92 420 C104 344 150 314 200 314 C250 314 296 344 308 420Z" fill="url(#vestido)"/>
+    <ellipse cx="200" cy="322" rx="42" ry="15" fill="#ffd6ec"/>
+    <path d="M200 356 c-16-14-30-4-30 8 c0 12 16 20 30 30 c14-10 30-18 30-30 c0-12-14-22-30-8z" fill="#ffd93d"/>
+    <circle cx="108" cy="202" r="18" fill="#eab892"/>
+    <circle cx="292" cy="202" r="18" fill="#eab892"/>
+    <ellipse cx="200" cy="192" rx="92" ry="104" fill="#eab892"/>
+
+    <ellipse id="blush-esq" cx="134" cy="244" rx="25" ry="13" fill="#ff8fab" opacity=".55"/>
+    <ellipse id="blush-dir" cx="266" cy="244" rx="25" ry="13" fill="#ff8fab" opacity=".55"/>
+    <ellipse id="sombra-esq" cx="162" cy="174" rx="28" ry="15" fill="#c084fc" opacity=".8"/>
+    <ellipse id="sombra-dir" cx="238" cy="174" rx="28" ry="15" fill="#c084fc" opacity=".8"/>
+
+    <ellipse cx="162" cy="200" rx="20" ry="24" fill="#fff"/>
+    <ellipse cx="238" cy="200" rx="20" ry="24" fill="#fff"/>
+    <circle cx="162" cy="203" r="11" fill="#5b3413"/><circle cx="238" cy="203" r="11" fill="#5b3413"/>
+    <circle cx="162" cy="204" r="5.5" fill="#201005"/><circle cx="238" cy="204" r="5.5" fill="#201005"/>
+    <circle cx="166" cy="198" r="3.4" fill="#fff"/><circle cx="242" cy="198" r="3.4" fill="#fff"/>
+    <path d="M140 192 Q162 172 184 192" fill="none" stroke="#3a2110" stroke-width="5" stroke-linecap="round"/>
+    <path d="M216 192 Q238 172 260 192" fill="none" stroke="#3a2110" stroke-width="5" stroke-linecap="round"/>
+    <path d="M141 188 l-8-6 M148 181 l-6-8 M259 188 l8-6 M252 181 l6-8" stroke="#3a2110" stroke-width="4" stroke-linecap="round"/>
+    <path d="M138 156 Q162 144 186 154" fill="none" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/>
+    <path d="M214 154 Q238 144 262 156" fill="none" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/>
+    <path d="M200 216 q7 12 -2 18" fill="none" stroke="#c47f4e" stroke-width="4" stroke-linecap="round"/>
+    <g fill="#c47f4e" opacity=".7">
+      <circle cx="146" cy="232" r="2.4"/><circle cx="158" cy="238" r="2.4"/><circle cx="254" cy="232" r="2.4"/><circle cx="242" cy="238" r="2.4"/>
+    </g>
+    <path id="batom" d="M170 272 Q185 257 200 269 Q215 257 230 272 Q216 294 200 294 Q184 294 170 272Z" fill="#e84393"/>
+    <path d="M176 273 Q200 282 224 273" fill="none" stroke="rgba(120,20,60,.45)" stroke-width="3" stroke-linecap="round"/>
+
+    <g id="brilho" style="display:none" fill="#fff7ae">
+      <path d="M126 222 l3 8 8 1 -6 5 2 8 -7-5 -7 5 2-8 -6-5 8-1z"/>
+      <path d="M272 222 l3 8 8 1 -6 5 2 8 -7-5 -7 5 2-8 -6-5 8-1z"/>
+      <path d="M200 128 l3 8 8 1 -6 5 2 8 -7-5 -7 5 2-8 -6-5 8-1z"/>
+      <circle cx="150" cy="256" r="3"/><circle cx="250" cy="256" r="3"/>
+    </g>
+
+    <!-- cabelo na frente -->
+    <g data-estilo="cacheado" data-camada="frente">
+      <circle class="cabelo" cx="126" cy="130" r="31"/><circle class="cabelo" cx="162" cy="108" r="33"/>
+      <circle class="cabelo" cx="200" cy="100" r="35"/><circle class="cabelo" cx="238" cy="108" r="33"/>
+      <circle class="cabelo" cx="274" cy="130" r="31"/>
+    </g>
+    <g data-estilo="solto" data-camada="frente" style="display:none">
+      <path class="cabelo" d="M110 158 C116 82 284 82 290 158 C252 112 226 132 200 114 C174 132 148 112 110 158Z"/>
+    </g>
+    <g data-estilo="tranca" data-camada="frente" style="display:none">
+      <path class="cabelo" d="M110 154 C120 80 286 78 292 150 C246 104 176 104 110 154Z"/>
+      <circle class="cabelo" cx="298" cy="238" r="25"/><circle class="cabelo" cx="312" cy="280" r="23"/>
+      <circle class="cabelo" cx="300" cy="320" r="21"/><circle class="cabelo" cx="286" cy="356" r="18"/>
+      <ellipse cx="272" cy="382" rx="17" ry="11" fill="#ff7eb6" transform="rotate(-24 272 382)"/>
+      <ellipse cx="302" cy="382" rx="17" ry="11" fill="#ff7eb6" transform="rotate(24 302 382)"/>
+      <circle cx="287" cy="382" r="7" fill="#e84393"/>
+    </g>
+    <g data-estilo="coque" data-camada="frente" style="display:none">
+      <path class="cabelo" d="M112 150 C124 84 276 84 288 150 C244 116 156 116 112 150Z"/>
+      <circle cx="200" cy="50" r="9" fill="#ff7eb6"/>
+    </g>
+    <g data-estilo="chiquinhas" data-camada="frente" style="display:none">
+      <path class="cabelo" d="M112 152 C122 82 278 82 288 152 C264 128 244 140 226 126 C212 140 188 140 174 126 C156 140 136 128 112 152Z"/>
+      <ellipse cx="96" cy="104" rx="18" ry="11" fill="#ff7eb6" transform="rotate(-24 96 104)"/>
+      <ellipse cx="126" cy="104" rx="18" ry="11" fill="#ff7eb6" transform="rotate(24 126 104)"/>
+      <circle cx="111" cy="104" r="7" fill="#e84393"/>
+      <ellipse cx="274" cy="104" rx="18" ry="11" fill="#ff7eb6" transform="rotate(-24 274 104)"/>
+      <ellipse cx="304" cy="104" rx="18" ry="11" fill="#ff7eb6" transform="rotate(24 304 104)"/>
+      <circle cx="289" cy="104" r="7" fill="#e84393"/>
+    </g>
+
+    <g id="brincos" style="display:none">
+      <circle cx="106" cy="226" r="8" fill="#ffd93d"/><circle cx="294" cy="226" r="8" fill="#ffd93d"/>
+      <path d="M106 248 c-8-7-15-2-15 4 c0 6 8 10 15 15 c7-5 15-9 15-15 c0-6-7-11-15-4z" fill="#ff7eb6"/>
+      <path d="M294 248 c-8-7-15-2-15 4 c0 6 8 10 15 15 c7-5 15-9 15-15 c0-6-7-11-15-4z" fill="#ff7eb6"/>
+    </g>
+    <g id="colar" style="display:none">
+      <path d="M162 306 Q200 338 238 306" fill="none" stroke="#ffd93d" stroke-width="5" stroke-linecap="round"/>
+      <path d="M200 330 c-10-9-19-3-19 5 c0 8 10 13 19 19 c9-6 19-11 19-19 c0-8-9-14-19-5z" fill="#e84393"/>
+    </g>
+
+    <g id="oculos">
+      <path d="M162 228 C128 200 130 166 152 166 C162 166 162 178 162 183 C162 178 162 166 172 166 C194 166 196 200 162 228Z"
+            fill="rgba(255,126,182,.14)" stroke="#ff4fa3" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M238 228 C204 200 206 166 228 166 C238 166 238 178 238 183 C238 178 238 166 248 166 C270 166 272 200 238 228Z"
+            fill="rgba(255,126,182,.14)" stroke="#ff4fa3" stroke-width="7" stroke-linejoin="round"/>
+      <path d="M194 184 Q200 178 206 184" fill="none" stroke="#ff4fa3" stroke-width="7" stroke-linecap="round"/>
+    </g>
+
+    <g id="tiara">
+      <path class="tiara-cor" d="M146 92 L158 48 L182 76 L200 36 L218 76 L242 48 L254 92 Q200 108 146 92Z" fill="#ffd93d" stroke="#d97706" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="200" cy="72" r="9" fill="#ff4fa3"/>
+      <circle cx="168" cy="80" r="6" fill="#7dd3fc"/><circle cx="232" cy="80" r="6" fill="#7dd3fc"/>
+      <circle cx="158" cy="46" r="6" fill="#ff7eb6"/><circle cx="200" cy="34" r="7" fill="#ff7eb6"/><circle cx="242" cy="46" r="6" fill="#ff7eb6"/>
+    </g>
+
+    <!-- Mingau -->
+    <g>
+      <path d="M34 344 L26 316 L52 332Z" fill="#fff"/>
+      <path d="M82 344 L90 316 L64 332Z" fill="#fff"/>
+      <circle cx="58" cy="362" r="36" fill="#fff"/>
+      <circle cx="45" cy="358" r="4.5" fill="#3b145e"/><circle cx="71" cy="358" r="4.5" fill="#3b145e"/>
+      <path d="M54 370 h8 l-4 6z" fill="#ff7eb6"/>
+      <path d="M58 376 q0 6 -8 6 M58 376 q0 6 8 6" fill="none" stroke="#3b145e" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M18 366 h18 M20 378 l17-4 M98 366 H80 M96 378 l-17-4" stroke="#cdb2ea" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M40 330 L46 312 L56 324 L58 306 L62 324 L72 312 L77 330 Q58 337 40 330Z" fill="#ffd93d" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>
+    </g>
+  </svg>
+  </div>
+
+  <p id="msg">Escolha uma cor de batom para começar! 💄</p>
+  <nav class="tabs" id="tabs" aria-label="Ferramentas do salão"></nav>
+  <section id="opcoes" aria-live="polite"></section>
+
+  <div class="toolbar">
+    <button class="tool-btn" id="btn-surpresa">🎲 Surpresa</button>
+    <button class="tool-btn" id="btn-foto">📸 Salvar foto</button>
+    <button class="tool-btn" id="btn-reset">🔄 Recomeçar</button>
+    <button class="tool-btn" id="btn-sound">🔊 Som</button>
+  </div>
+</main>
+<script>
+  const PADRAO = {
+    batom: '#e84393', sombra: '#c084fc', blush: '#ff8fab',
+    cabeloCor: '#b57a45', penteado: 'cacheado',
+    tiara: true, tiaraCor: '#ffd93d', oculos: true,
+    brincos: false, colar: false, brilho: false, fundo: 'url(#fundo-roxo)'
+  };
+  let estado = { ...PADRAO };
+  let ferramenta = 'batom', soundOn = true, audio = null;
+  const msgEl = document.getElementById('msg');
+  const opcoesEl = document.getElementById('opcoes');
+  const tabsEl = document.getElementById('tabs');
+
+  const FERRAMENTAS = [
+    ['batom', '💄 Batom'], ['sombra', '👀 Sombra'], ['blush', '🌸 Blush'],
+    ['cabelo', '💇‍♀️ Cabelo'], ['acessorios', '👑 Acessórios'], ['fundo', '🌈 Fundo']
+  ];
+  const CORES = {
+    batom: [['Rosa princesa', '#e84393'], ['Vermelho', '#dc2626'], ['Coral', '#fb7185'], ['Roxo', '#9333ea'],
+            ['Laranja', '#f97316'], ['Pink neon', '#ff2e9a'], ['Vinho', '#881337'], ['Azul mágico', '#2563eb']],
+    sombra: [['Lilás', '#c084fc'], ['Rosa', '#f9a8d4'], ['Azul céu', '#7dd3fc'], ['Verde menta', '#6ee7b7'],
+             ['Dourada', '#fbbf24'], ['Roxa', '#7c3aed'], ['Prata', '#cbd5e1'], ['Sem sombra', 'none']],
+    blush: [['Rosinha', '#ff8fab'], ['Pêssego', '#fdba74'], ['Pink', '#f472b6'], ['Coral', '#fb7185'],
+            ['Lilás', '#d8b4fe'], ['Sem blush', 'none']],
+    cabeloCor: [['Castanho claro', '#b57a45'], ['Loiro', '#e7c46a'], ['Castanho escuro', '#6b3f22'], ['Preto', '#2b211c'],
+                ['Rosa', '#f472b6'], ['Roxo', '#8b5cf6'], ['Azul', '#3b82f6'], ['Vermelho', '#c2410c']],
+    tiaraCor: [['Dourada', '#ffd93d'], ['Rosa', '#ff7eb6'], ['Prata', '#e2e8f0'], ['Lilás', '#c4b5fd']]
+  };
+  const PENTEADOS = [['cacheado', '🌀 Cachinhos'], ['solto', '💁‍♀️ Solto'], ['tranca', '🎀 Trança'],
+                     ['coque', '🍩 Coque'], ['chiquinhas', '🎀 Maria-chiquinha']];
+  const FUNDOS = [['Reino roxo', 'url(#fundo-roxo)', 'linear-gradient(180deg,#3b1470,#9333a8)'],
+                  ['Rosa festa', 'url(#fundo-rosa)', 'linear-gradient(180deg,#f9a8d4,#e84393)'],
+                  ['Céu azul', 'url(#fundo-ceu)', 'linear-gradient(180deg,#7dd3fc,#c4b5fd)'],
+                  ['Noite estrelada', 'url(#fundo-noite)', 'linear-gradient(180deg,#111827,#4c1d95)']];
+  const ELOGIOS = ['Que linda! 💖', 'Arrasou no look! ✨', 'Princesa do reino! 👑', 'Ficou maravilhosa! 🌸', 'O Mingau aprovou! 🐱💖'];
+
+  function som(freq = 760) {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, audio.currentTime);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.5, audio.currentTime + .14);
+      g.gain.setValueAtTime(.13, audio.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .16);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .17);
+    } catch (e) {}
+  }
+
+  function aplicar() {
+    document.getElementById('batom').setAttribute('fill', estado.batom);
+    ['sombra-esq', 'sombra-dir'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('fill', estado.sombra === 'none' ? '#eab892' : estado.sombra);
+      el.setAttribute('opacity', estado.sombra === 'none' ? '0' : '.8');
+    });
+    ['blush-esq', 'blush-dir'].forEach(id => {
+      const el = document.getElementById(id);
+      el.setAttribute('fill', estado.blush === 'none' ? '#eab892' : estado.blush);
+      el.setAttribute('opacity', estado.blush === 'none' ? '0' : '.55');
+    });
+    document.querySelectorAll('.cabelo').forEach(el => el.setAttribute('fill', estado.cabeloCor));
+    document.querySelectorAll('[data-estilo]').forEach(el => {
+      el.style.display = el.dataset.estilo === estado.penteado ? '' : 'none';
+    });
+    document.getElementById('tiara').style.display = estado.tiara ? '' : 'none';
+    document.querySelector('.tiara-cor').setAttribute('fill', estado.tiaraCor);
+    document.getElementById('oculos').style.display = estado.oculos ? '' : 'none';
+    document.getElementById('brincos').style.display = estado.brincos ? '' : 'none';
+    document.getElementById('colar').style.display = estado.colar ? '' : 'none';
+    document.getElementById('brilho').style.display = estado.brilho ? '' : 'none';
+    document.getElementById('fundo').setAttribute('fill', estado.fundo);
+  }
+
+  function elogio() { msgEl.textContent = ELOGIOS[Math.floor(Math.random() * ELOGIOS.length)]; }
+
+  function linhaCores(chave) {
+    const div = document.createElement('div');
+    div.className = 'linha';
+    CORES[chave].forEach(([nome, cor]) => {
+      const b = document.createElement('button');
+      b.className = 'cor' + (estado[chave] === cor ? ' sel' : '');
+      b.title = nome; b.setAttribute('aria-label', nome);
+      b.style.background = cor === 'none'
+        ? 'linear-gradient(45deg,#fff 46%,#e84393 47%,#e84393 53%,#fff 54%)' : cor;
+      b.addEventListener('click', () => { estado[chave] = cor; aplicar(); mostrarOpcoes(); som(); elogio(); });
+      div.appendChild(b);
+    });
+    return div;
+  }
+  function titulo(texto) {
+    const h = document.createElement('h2'); h.textContent = texto; return h;
+  }
+  function linhaBotoes(itens, ativo, aoClicar) {
+    const div = document.createElement('div');
+    div.className = 'linha';
+    itens.forEach(([valor, rotulo]) => {
+      const b = document.createElement('button');
+      b.className = 'opcao' + (ativo(valor) ? ' sel' : '');
+      b.textContent = rotulo;
+      b.addEventListener('click', () => { aoClicar(valor); aplicar(); mostrarOpcoes(); som(840); elogio(); });
+      div.appendChild(b);
+    });
+    return div;
+  }
+
+  function mostrarOpcoes() {
+    opcoesEl.innerHTML = '';
+    if (ferramenta === 'batom') {
+      opcoesEl.append(titulo('💄 Cor do batom'), linhaCores('batom'));
+    } else if (ferramenta === 'sombra') {
+      opcoesEl.append(titulo('👀 Cor da sombra'), linhaCores('sombra'));
+    } else if (ferramenta === 'blush') {
+      opcoesEl.append(titulo('🌸 Cor do blush'), linhaCores('blush'));
+    } else if (ferramenta === 'cabelo') {
+      opcoesEl.append(
+        titulo('💇‍♀️ Penteado'),
+        linhaBotoes(PENTEADOS, v => estado.penteado === v, v => estado.penteado = v),
+        titulo('🎨 Cor do cabelo'),
+        linhaCores('cabeloCor')
+      );
+    } else if (ferramenta === 'acessorios') {
+      const itens = [['tiara', '👑 Tiara'], ['oculos', '💖 Óculos de coração'], ['brincos', '✨ Brincos'],
+                     ['colar', '💎 Colar'], ['brilho', '⭐ Brilho no rosto']];
+      opcoesEl.append(
+        titulo('👑 Toque para colocar ou tirar'),
+        linhaBotoes(itens, v => estado[v], v => estado[v] = !estado[v]),
+        titulo('🎨 Cor da tiara'),
+        linhaCores('tiaraCor')
+      );
+    } else if (ferramenta === 'fundo') {
+      const div = document.createElement('div');
+      div.className = 'linha';
+      FUNDOS.forEach(([nome, valor, css]) => {
+        const b = document.createElement('button');
+        b.className = 'cor' + (estado.fundo === valor ? ' sel' : '');
+        b.title = nome; b.setAttribute('aria-label', nome);
+        b.style.background = css;
+        b.addEventListener('click', () => { estado.fundo = valor; aplicar(); mostrarOpcoes(); som(); elogio(); });
+        div.appendChild(b);
+      });
+      opcoesEl.append(titulo('🌈 Fundo da foto'), div);
+    }
+  }
+
+  FERRAMENTAS.forEach(([valor, rotulo]) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (valor === ferramenta ? ' ativa' : '');
+    b.textContent = rotulo;
+    b.addEventListener('click', () => {
+      ferramenta = valor;
+      tabsEl.querySelectorAll('.tab').forEach(t => t.classList.toggle('ativa', t === b));
+      mostrarOpcoes(); som(660);
+    });
+    tabsEl.appendChild(b);
+  });
+
+  const escolher = arr => arr[Math.floor(Math.random() * arr.length)];
+  document.getElementById('btn-surpresa').addEventListener('click', () => {
+    estado = {
+      batom: escolher(CORES.batom)[1],
+      sombra: escolher(CORES.sombra.filter(c => c[1] !== 'none'))[1],
+      blush: escolher(CORES.blush.filter(c => c[1] !== 'none'))[1],
+      cabeloCor: escolher(CORES.cabeloCor)[1],
+      penteado: escolher(PENTEADOS)[0],
+      tiara: Math.random() < .85, tiaraCor: escolher(CORES.tiaraCor)[1],
+      oculos: Math.random() < .7, brincos: Math.random() < .5,
+      colar: Math.random() < .5, brilho: Math.random() < .6,
+      fundo: escolher(FUNDOS)[1]
+    };
+    aplicar(); mostrarOpcoes();
+    msgEl.textContent = 'Look surpresa! ' + ELOGIOS[Math.floor(Math.random() * ELOGIOS.length)];
+    [659, 784, 988].forEach((f, i) => setTimeout(() => som(f), i * 110));
+  });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    estado = { ...PADRAO };
+    aplicar(); mostrarOpcoes();
+    msgEl.textContent = 'Começando um look novo! 💄✨';
+    som(560);
+  });
+  const btnSound = document.getElementById('btn-sound');
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? '🔊 Som' : '🔇 Som';
+  });
+  document.getElementById('btn-foto').addEventListener('click', () => {
+    try {
+      const svg = document.getElementById('princesa').cloneNode(true);
+      svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      svg.setAttribute('width', '800'); svg.setAttribute('height', '840');
+      const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml;charset=utf-8' }));
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 800; canvas.height = 840;
+        canvas.getContext('2d').drawImage(img, 0, 0, 800, 840);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(blob => {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'salao-do-reino.png';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+          msgEl.textContent = 'Foto salva! 📸💖';
+        }, 'image/png');
+      };
+      img.onerror = () => { msgEl.textContent = 'Não consegui salvar a foto aqui. Tira um print da tela! 📸'; };
+      img.src = url;
+    } catch (e) {
+      msgEl.textContent = 'Não consegui salvar a foto aqui. Tira um print da tela! 📸';
+    }
+  });
+
+  aplicar(); mostrarOpcoes();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

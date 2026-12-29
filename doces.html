@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#4a1a7a" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍬</text></svg>" />
+<title>Doces do Reino — Mundo da Rhana</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Baloo 2", "Comic Sans MS", "Chalkboard SE", system-ui, sans-serif;
+    background: linear-gradient(180deg, #2b1055 0%, #4a1a7a 55%, #7b2d8b 100%);
+    color: #fff; min-height: 100svh; overflow-x: hidden;
+  }
+  main { max-width: 560px; margin: 0 auto; padding: 14px 14px 26px; display: flex; flex-direction: column; align-items: center; }
+  .back { align-self: flex-start; color: #ffd6ec; text-decoration: none; font-weight: 800; padding: 8px 4px; }
+  h1 { margin: 2px 0 0; font-size: clamp(1.9rem, 8vw, 2.6rem); text-shadow: 0 3px 0 #b03a7a, 0 6px 18px rgba(0,0,0,.4); text-align: center; }
+  .sub { margin: 4px 0 14px; color: #ffd6ec; font-weight: 700; text-align: center; }
+  .hud { width: 100%; display: flex; gap: 8px; margin-bottom: 8px; }
+  .pill { flex: 1; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.35); border-radius: 18px; padding: 6px 8px; text-align: center; }
+  .pill .label { display: block; font-size: .68rem; font-weight: 900; letter-spacing: .09em; text-transform: uppercase; color: #ffd6ec; }
+  .pill .value { display: block; font-size: 1.4rem; font-weight: 800; line-height: 1.15; }
+  .progresso { width: 100%; height: 16px; border-radius: 999px; background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.35); overflow: hidden; margin-bottom: 12px; }
+  #barra { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #ffd93d, #ff7eb6); transition: width .45s ease; }
+  #board-wrap {
+    width: min(94vw, 480px); border-radius: 26px; padding: 8px;
+    background: linear-gradient(150deg, #8b5cf6, #ec4899 75%, #f59e0b);
+    box-shadow: 0 14px 34px rgba(0,0,0,.35);
+  }
+  #board {
+    display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px;
+    background: rgba(43,16,85,.85); border-radius: 19px; padding: 7px; touch-action: none;
+  }
+  .doce {
+    aspect-ratio: 1; border: 2px solid rgba(255,255,255,.4); border-radius: 24%;
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    font-size: clamp(1.25rem, 7.2vw, 2rem); line-height: 1;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .doce span { pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,.3)); }
+  .doce.c0 { background: radial-gradient(circle at 32% 28%, #ffb3c8, #e84393 72%); }
+  .doce.c1 { background: radial-gradient(circle at 32% 28%, #d8b4fe, #7c3aed 72%); }
+  .doce.c2 { background: radial-gradient(circle at 32% 28%, #fef08a, #eab308 72%); }
+  .doce.c3 { background: radial-gradient(circle at 32% 28%, #bae6fd, #0284c7 72%); }
+  .doce.c4 { background: radial-gradient(circle at 32% 28%, #bbf7d0, #16a34a 72%); }
+  .doce.c5 { background: radial-gradient(circle at 32% 28%, #fed7aa, #ea580c 72%); }
+  .doce.sel { transform: scale(1.13); box-shadow: 0 0 0 3px #ffd93d, 0 0 18px rgba(255,217,61,.9); z-index: 2; }
+  .doce.dica { animation: dica .55s ease-in-out infinite alternate; }
+  @keyframes dica { from { transform: scale(1); } to { transform: scale(1.14); box-shadow: 0 0 0 3px #fff; } }
+  .doce.estoura { animation: estoura .26s ease-in forwards; }
+  @keyframes estoura { 40% { transform: scale(1.3) rotate(8deg); } to { transform: scale(0) rotate(-14deg); opacity: 0; } }
+  .doce.cai { animation: cai .3s ease; }
+  @keyframes cai { from { transform: translateY(-55%); opacity: .4; } }
+  #msg { min-height: 1.6em; margin: 12px 0 4px; font-size: 1.15rem; font-weight: 800; color: #ffe9f4; text-align: center; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  .tool-btn {
+    min-height: 50px; padding: 10px 20px; border-radius: 999px; border: 2px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.14); color: #fff; font: inherit; font-weight: 900; cursor: pointer;
+  }
+  .tool-btn:active { transform: scale(.95); }
+  .confete { position: fixed; top: -40px; z-index: 9; pointer-events: none; animation: cair 2.4s ease-in forwards; }
+  @keyframes cair { to { transform: translateY(108svh) rotate(340deg); opacity: .25; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← Mundo da Rhana</a>
+  <h1>🍬 Doces do Reino 👑</h1>
+  <p class="sub">Troque dois doces vizinhos e combine 3 ou mais iguais!</p>
+  <div class="hud">
+    <div class="pill"><span class="label">⭐ Pontos</span><span class="value" id="score">0</span></div>
+    <div class="pill"><span class="label">👑 Nível</span><span class="value" id="level">1</span></div>
+    <div class="pill"><span class="label">🍬 Jogadas</span><span class="value" id="moves">0</span></div>
+    <div class="pill"><span class="label">🏆 Recorde</span><span class="value" id="best">0</span></div>
+  </div>
+  <div class="progresso" aria-hidden="true"><div id="barra"></div></div>
+  <div id="board-wrap"><div id="board" aria-label="Tabuleiro de doces"></div></div>
+  <p id="msg">Toque em um doce e depois no vizinho — ou arraste! 💖</p>
+  <div class="toolbar">
+    <button class="tool-btn" id="btn-hint">💡 Dica</button>
+    <button class="tool-btn" id="btn-shuffle">🔀 Embaralhar</button>
+    <button class="tool-btn" id="btn-new">🔄 Novo jogo</button>
+    <button class="tool-btn" id="btn-sound">🔊 Som</button>
+  </div>
+</main>
+<script>
+  const N = 8, TIPOS = ['🍓', '🍇', '🍋', '🫐', '🍏', '🍊'];
+  const boardEl = document.getElementById('board');
+  const msgEl = document.getElementById('msg');
+  let grade = [], sel = -1, dica = [], ocupado = false;
+  let pontos = 0, nivel = 1, jogadas = 0, soundOn = true, audio = null;
+  let recorde = Number(localStorage.getItem('doces-recorde') || 0);
+  document.getElementById('best').textContent = recorde;
+  const dormir = ms => new Promise(r => setTimeout(r, ms));
+  const linha = i => Math.floor(i / N), coluna = i => i % N;
+  const vizinhos = (a, b) => Math.abs(linha(a) - linha(b)) + Math.abs(coluna(a) - coluna(b)) === 1;
+
+  function som(freq, dur = .14, atraso = 0) {
+    if (!soundOn) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === 'suspended') audio.resume();
+      const t = audio.currentTime + atraso;
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(.16, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + dur);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+
+  function sequencias() {
+    const runs = [];
+    for (let r = 0; r < N; r++) {
+      let ini = 0;
+      for (let c = 1; c <= N; c++) {
+        if (c === N || grade[r * N + c] !== grade[r * N + ini]) {
+          if (c - ini >= 3 && grade[r * N + ini] !== null) runs.push(Array.from({ length: c - ini }, (_, k) => r * N + ini + k));
+          ini = c;
+        }
+      }
+    }
+    for (let c = 0; c < N; c++) {
+      let ini = 0;
+      for (let r = 1; r <= N; r++) {
+        if (r === N || grade[r * N + c] !== grade[ini * N + c]) {
+          if (r - ini >= 3 && grade[ini * N + c] !== null) runs.push(Array.from({ length: r - ini }, (_, k) => (ini + k) * N + c));
+          ini = r;
+        }
+      }
+    }
+    return runs;
+  }
+  function trocar(a, b) { [grade[a], grade[b]] = [grade[b], grade[a]]; }
+  function acharDica() {
+    for (let i = 0; i < N * N; i++) {
+      for (const j of [i + 1, i + N]) {
+        if (j >= N * N || !vizinhos(i, j)) continue;
+        trocar(i, j);
+        const ok = sequencias().length > 0;
+        trocar(i, j);
+        if (ok) return [i, j];
+      }
+    }
+    return null;
+  }
+  function gerar() {
+    do {
+      grade = [];
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        let t;
+        do { t = Math.floor(Math.random() * TIPOS.length); }
+        while ((c >= 2 && grade[r * N + c - 1] === t && grade[r * N + c - 2] === t) ||
+               (r >= 2 && grade[(r - 1) * N + c] === t && grade[(r - 2) * N + c] === t));
+        grade.push(t);
+      }
+    } while (!acharDica());
+  }
+
+  function desenhar(caindo = false) {
+    boardEl.innerHTML = '';
+    grade.forEach((t, i) => {
+      const b = document.createElement('button');
+      b.className = 'doce c' + t + (i === sel ? ' sel' : '') + (dica.includes(i) ? ' dica' : '') + (caindo ? ' cai' : '');
+      b.innerHTML = '<span>' + TIPOS[t] + '</span>';
+      b.setAttribute('aria-label', 'Doce ' + TIPOS[t]);
+      let x0 = 0, y0 = 0, arrastou = false;
+      b.addEventListener('pointerdown', e => { x0 = e.clientX; y0 = e.clientY; arrastou = false; });
+      b.addEventListener('pointerup', e => {
+        const dx = e.clientX - x0, dy = e.clientY - y0;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) > 24) {
+          arrastou = true;
+          const j = Math.abs(dx) > Math.abs(dy) ? i + Math.sign(dx) : i + Math.sign(dy) * N;
+          if (j >= 0 && j < N * N && vizinhos(i, j)) tentarTroca(i, j);
+        }
+      });
+      b.addEventListener('click', () => { if (!arrastou) tocar(i); });
+      boardEl.appendChild(b);
+    });
+  }
+
+  function atualizarHud() {
+    document.getElementById('score').textContent = pontos;
+    document.getElementById('level').textContent = nivel;
+    document.getElementById('moves').textContent = jogadas;
+    const meta = nivel * 500, anterior = (nivel - 1) * 500;
+    document.getElementById('barra').style.width = Math.min(100, ((pontos - anterior) / (meta - anterior)) * 100) + '%';
+    if (pontos > recorde) {
+      recorde = pontos;
+      document.getElementById('best').textContent = recorde;
+      localStorage.setItem('doces-recorde', recorde);
+    }
+  }
+
+  function tocar(i) {
+    if (ocupado) return;
+    dica = [];
+    if (sel === -1) { sel = i; som(620, .08); desenhar(); return; }
+    if (sel === i) { sel = -1; desenhar(); return; }
+    if (vizinhos(sel, i)) { const a = sel; sel = -1; tentarTroca(a, i); }
+    else { sel = i; som(620, .08); desenhar(); }
+  }
+
+  async function tentarTroca(a, b) {
+    if (ocupado) return;
+    ocupado = true; dica = [];
+    trocar(a, b); desenhar(); som(520, .1);
+    await dormir(190);
+    if (!sequencias().length) {
+      trocar(a, b); desenhar(); som(240, .16);
+      msgEl.textContent = 'Essa troca não combina nenhum doce. Tenta outra! 💜';
+      ocupado = false; return;
+    }
+    jogadas++; atualizarHud();
+    await resolver();
+    ocupado = false;
+  }
+
+  async function resolver() {
+    let combo = 0;
+    while (true) {
+      const runs = sequencias();
+      if (!runs.length) break;
+      combo++;
+      const apagar = new Set(runs.flat());
+      let ganho = apagar.size * 10 * combo;
+      runs.forEach(r => { if (r.length >= 4) ganho += (r.length - 3) * 40; });
+      pontos += ganho;
+      apagar.forEach(i => boardEl.children[i] && boardEl.children[i].classList.add('estoura'));
+      som(560 + combo * 110, .18); som(840 + combo * 110, .2, .09);
+      msgEl.textContent = combo > 1 ? 'Combo x' + combo + '! +' + ganho + ' pontos! 🔥✨' : 'Combinou! +' + ganho + ' pontos! 🍬💖';
+      atualizarHud();
+      await dormir(280);
+      apagar.forEach(i => grade[i] = null);
+      for (let c = 0; c < N; c++) {
+        const colunaVals = [];
+        for (let r = N - 1; r >= 0; r--) if (grade[r * N + c] !== null) colunaVals.push(grade[r * N + c]);
+        for (let r = N - 1; r >= 0; r--) grade[r * N + c] = colunaVals.length ? colunaVals.shift() : Math.floor(Math.random() * TIPOS.length);
+      }
+      desenhar(true);
+      await dormir(320);
+    }
+    if (pontos >= nivel * 500) {
+      nivel++; atualizarHud();
+      msgEl.textContent = 'Você chegou ao nível ' + nivel + '! 👑🎉';
+      [523, 659, 784, 1047].forEach((f, i) => som(f, .24, i * .11));
+      confetes();
+    }
+    if (!acharDica()) {
+      msgEl.textContent = 'Sem jogadas possíveis — embaralhando os doces! 🔀✨';
+      await dormir(700);
+      embaralhar();
+    }
+  }
+
+  function embaralhar() {
+    for (let tent = 0; tent < 200; tent++) {
+      for (let i = grade.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [grade[i], grade[j]] = [grade[j], grade[i]];
+      }
+      if (!sequencias().length && acharDica()) break;
+      if (tent === 199) gerar();
+    }
+    sel = -1; dica = []; desenhar(true);
+  }
+
+  function confetes() {
+    for (let i = 0; i < 26; i++) {
+      const c = document.createElement('span');
+      c.className = 'confete';
+      c.textContent = ['🍬', '⭐', '💖', '👑', '✨'][i % 5];
+      c.style.left = Math.random() * 96 + 'vw';
+      c.style.fontSize = (16 + Math.random() * 20) + 'px';
+      c.style.animationDelay = (Math.random() * .5) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3200);
+    }
+  }
+
+  document.getElementById('btn-hint').addEventListener('click', () => {
+    if (ocupado) return;
+    const d = acharDica();
+    if (d) { dica = d; sel = -1; desenhar(); msgEl.textContent = 'Troque os dois doces piscando! 💡'; som(880, .12); }
+  });
+  document.getElementById('btn-shuffle').addEventListener('click', () => {
+    if (ocupado) return;
+    embaralhar(); msgEl.textContent = 'Doces embaralhados! Boa sorte! 🍬✨'; som(700, .14);
+  });
+  document.getElementById('btn-new').addEventListener('click', () => {
+    if (ocupado) return;
+    pontos = 0; nivel = 1; jogadas = 0; sel = -1; dica = [];
+    gerar(); desenhar(); atualizarHud();
+    msgEl.textContent = 'Novo jogo! Combine 3 ou mais doces! 🍬💖';
+  });
+  const btnSound = document.getElementById('btn-sound');
+  btnSound.addEventListener('click', () => {
+    soundOn = !soundOn;
+    btnSound.textContent = soundOn ? '🔊 Som' : '🔇 Som';
+  });
+
+  gerar(); desenhar(); atualizarHud();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

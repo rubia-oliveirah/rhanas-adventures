@@ -1,6 +1,6 @@
 // Mundo da Rhana — funciona offline depois da primeira visita.
-const CACHE = 'mundo-da-rhana-v1';
-const ARQUIVOS = ['./', 'index.html', 'aventuras.html', 'blocos.html', 'cobrinha.html', 'nuvens.html', 'privacidade.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const CACHE = 'mundo-da-rhana-v2';
+const ARQUIVOS = ['./', 'index.html', 'aventuras.html', 'blocos.html', 'cobrinha.html', 'nuvens.html', 'bolhas.html', 'mingau.html', 'doces.html', 'salao.html', 'privacidade.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
